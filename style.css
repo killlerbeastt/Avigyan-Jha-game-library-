@@ -1,0 +1,683 @@
+/* ================================================================
+   ARCADE HUB — style.css
+   Color Palette:
+     #FFB6A6  Peach / Salmon   — primary accent
+     #FFEBD3  Warm Cream       — highlight / text
+     #67A2C5  Steel Blue       — cool complement
+   ================================================================ */
+
+/* ── 1. DESIGN TOKENS ─────────────────────────────────────────── */
+:root {
+  /* Signature colors */
+  --peach:      #FFB6A6;
+  --cream:      #FFEBD3;
+  --blue:       #67A2C5;
+  --peach-deep: #E8906E;   /* darker peach for depth / shadows */
+  --blue-deep:  #3D7A9C;   /* darker blue */
+  --cream-dim:  #C4A88A;   /* muted cream for labels */
+
+  /* Dark warm backgrounds */
+  --bg-root:    #0E0806;   /* deepest background */
+  --bg-mid:     #160E0A;   /* page background */
+  --bg-card:    #1E1410;   /* glass card bg */
+  --bg-glass:   rgba(255, 182, 166, 0.06);
+  --bg-overlay: rgba(14, 8, 6, 0.94);
+
+  /* Text */
+  --text-bright: #FFEBD3;
+  --text-mid:    #B89880;
+  --text-dim:    #6A4840;
+
+  /* Glow helpers */
+  --glow-peach: 0 0 10px rgba(255,182,166,0.6), 0 0 30px rgba(255,182,166,0.3);
+  --glow-blue:  0 0 10px rgba(103,162,197,0.6), 0 0 30px rgba(103,162,197,0.3);
+  --glow-cream: 0 0 10px rgba(255,235,211,0.5), 0 0 24px rgba(255,235,211,0.2);
+
+  /* Typography */
+  --font-display: 'Orbitron', sans-serif;
+  --font-hud:     'Share Tech Mono', monospace;
+  --font-body:    'Space Grotesk', sans-serif;
+
+  /* Radii & spacing */
+  --r:   10px;
+  --r-lg: 18px;
+  --gap: 22px;
+
+  /* Easing */
+  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --t: 0.3s var(--ease);
+}
+
+/* ── 2. RESET ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-mid);
+  color: var(--text-bright);
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* Custom cursor — our SVG file. Hotspot = center (16,16) */
+  cursor: url('cursor.svg') 16 16, crosshair;
+
+  /* Multi-layer warm ambient radials */
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 40%,  rgba(255,182,166,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 85% 60%,  rgba(103,162,197,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(255,235,211,0.04) 0%, transparent 60%);
+}
+canvas { display: block; }
+a { color: inherit; text-decoration: none; }
+
+/* ── 3. FLOATING ORBS (ambient glow blobs) ────────────────────── */
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbDrift 20s ease-in-out infinite alternate;
+}
+.orb-1 {
+  width: 420px; height: 420px;
+  background: rgba(255, 182, 166, 0.10);
+  top: -100px; left: -100px;
+  animation-duration: 22s;
+}
+.orb-2 {
+  width: 360px; height: 360px;
+  background: rgba(103, 162, 197, 0.09);
+  bottom: -80px; right: -80px;
+  animation-duration: 18s; animation-delay: -8s;
+}
+.orb-3 {
+  width: 280px; height: 280px;
+  background: rgba(255, 235, 211, 0.06);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  animation-duration: 25s; animation-delay: -12s;
+}
+
+/* ── 4. SCANLINES ─────────────────────────────────────────────── */
+#scanlines {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px, transparent 3px,
+    rgba(0,0,0,0.07) 3px, rgba(0,0,0,0.07) 4px
+  );
+  animation: scanSlide 10s linear infinite;
+}
+
+/* ── 5. PARTICLE CANVAS ───────────────────────────────────────── */
+#particle-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 99998;
+}
+
+/* ── 6. APP SHELL ─────────────────────────────────────────────── */
+#app {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+}
+
+/* ── 7. HEADER ────────────────────────────────────────────────── */
+#site-header {
+  padding: 0;
+  position: relative;
+}
+
+.header-line {
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--peach) 30%, var(--cream) 50%,
+    var(--blue) 70%, transparent 100%);
+}
+.top-line { box-shadow: 0 0 16px rgba(255,182,166,0.4); }
+.bottom-line { box-shadow: 0 0 16px rgba(103,162,197,0.3); }
+
+#header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 40px;
+}
+
+#logo-area {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+#logo-icon {
+  filter: drop-shadow(0 0 8px rgba(255,182,166,0.5));
+  animation: logoBreath 4s ease-in-out infinite;
+}
+
+#title-group { line-height: 1; }
+
+#site-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  user-select: none;
+}
+.t-arcade {
+  color: var(--peach);
+  text-shadow: 0 0 20px rgba(255,182,166,0.7), 0 0 50px rgba(255,182,166,0.3);
+}
+.t-hub {
+  color: var(--cream);
+  text-shadow: var(--glow-cream);
+  margin-left: 0.25em;
+}
+
+#site-tagline {
+  font-family: var(--font-hud);
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  color: var(--blue);
+  margin-top: 5px;
+  text-shadow: 0 0 8px rgba(103,162,197,0.7);
+  animation: blink 2s step-end infinite;
+}
+
+/* Top-right stat pills */
+#header-stats {
+  display: flex;
+  gap: 12px;
+}
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 18px;
+  border: 1px solid rgba(255,182,166,0.2);
+  border-radius: 30px;
+  background: rgba(255,182,166,0.05);
+  backdrop-filter: blur(8px);
+}
+.stat-label {
+  font-family: var(--font-hud);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+}
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: var(--glow-cream);
+}
+
+/* ── 8. MAIN GRID ─────────────────────────────────────────────── */
+#main-content {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: var(--gap);
+  padding: var(--gap) 32px;
+  align-items: center;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ── 9. GAME CARDS ────────────────────────────────────────────── */
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 26px;
+  background: linear-gradient(145deg, rgba(30,20,16,0.9), rgba(20,12,8,0.95));
+  border: 1px solid rgba(255,182,166,0.15);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  transition: border-color var(--t), transform var(--t), box-shadow var(--t);
+  min-height: 480px;
+  backdrop-filter: blur(16px);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,211,0.08),
+    0 4px 40px rgba(0,0,0,0.6);
+}
+.game-card:hover {
+  border-color: rgba(255,182,166,0.45);
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 1px 0 rgba(255,235,211,0.12),
+    0 12px 60px rgba(255,182,166,0.12),
+    0 0 0 1px rgba(255,182,166,0.25);
+}
+
+/* Decorative corner bracket — top-left */
+.game-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 36px; height: 36px;
+  border-top: 2px solid var(--peach);
+  border-left: 2px solid var(--peach);
+  border-radius: var(--r-lg) 0 0 0;
+  box-shadow: var(--glow-peach);
+  pointer-events: none;
+}
+/* Bottom-right corner */
+.game-card::after {
+  content: '';
+  position: absolute; bottom: 0; right: 0;
+  width: 36px; height: 36px;
+  border-bottom: 2px solid var(--blue);
+  border-right:  2px solid var(--blue);
+  border-radius: 0 0 var(--r-lg) 0;
+  box-shadow: var(--glow-blue);
+  pointer-events: none;
+}
+
+/* "GAME 0X" badge */
+.card-badge {
+  position: absolute;
+  top: 14px; right: 14px;
+  font-family: var(--font-hud);
+  font-size: 0.6rem;
+  letter-spacing: 0.25em;
+  color: var(--peach);
+  border: 1px solid rgba(255,182,166,0.3);
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(255,182,166,0.06);
+  border-color: var(--badge-c, var(--peach));
+  color: var(--badge-c, var(--peach));
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.game-name {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--peach);
+  text-shadow: 0 0 16px rgba(255,182,166,0.5);
+  letter-spacing: 0.06em;
+  color: var(--name-c, var(--peach));
+}
+
+.best-display {
+  text-align: right;
+}
+.best-label {
+  display: block;
+  font-family: var(--font-hud);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+}
+.best-val {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--cream);
+  text-shadow: var(--glow-cream);
+}
+
+/* Preview area */
+.card-preview {
+  flex: 1;
+  position: relative;
+  border: 1px solid rgba(255,182,166,0.08);
+  border-radius: var(--r);
+  background: rgba(0,0,0,0.35);
+  overflow: hidden;
+  min-height: 180px;
+}
+
+/* Controls key hints */
+.card-controls {
+  font-family: var(--font-hud);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+kbd {
+  background: rgba(255,182,166,0.12);
+  border: 1px solid rgba(255,182,166,0.25);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: var(--font-hud);
+  font-size: 0.65rem;
+  color: var(--peach);
+}
+
+/* ── 10. TETRIS PREVIEW GRID ──────────────────────────────────── */
+.preview-grid {
+  position: absolute; inset: 12px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+.blk {
+  background: var(--c, var(--peach));
+  border-radius: 3px;
+  box-shadow: 0 0 6px var(--c, var(--peach));
+  animation: blkPulse 2.5s ease-in-out infinite;
+}
+.blk:nth-child(2n) { animation-delay: 0.6s; }
+.blk:nth-child(3n) { animation-delay: 1.2s; }
+.blk.filled { opacity: 0.6; animation: none; }
+
+/* Falling piece animation overlay */
+.falling-piece {
+  position: absolute;
+  right: 30%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  animation: falling 2.5s ease-in infinite;
+}
+.fp-cell {
+  width: 18px; height: 18px;
+  background: var(--c, var(--blue));
+  border-radius: 3px;
+  box-shadow: 0 0 8px var(--c, var(--blue));
+}
+
+/* ── 11. FLAPPY BIRD PREVIEW ──────────────────────────────────── */
+.preview-sky {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #080414 0%, #0C1020 100%);
+}
+.preview-star {
+  position: absolute;
+  width: 2px; height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle 2s ease-in-out infinite;
+}
+.preview-star:nth-child(1) { top: 15%; left: 25%; animation-delay: 0s; }
+.preview-star:nth-child(2) { top: 30%; left: 70%; animation-delay: 0.7s; }
+.preview-star:nth-child(3) { top: 50%; left: 40%; animation-delay: 1.4s; }
+
+.p-bird {
+  position: absolute;
+  top: 38%; left: 18%;
+  width: 26px; height: 20px;
+  background: var(--cream);
+  border-radius: 50% 55% 40% 45%;
+  box-shadow: 0 0 12px rgba(255,235,211,0.7);
+  animation: birdBob 1.1s ease-in-out infinite;
+}
+.p-pipe {
+  position: absolute;
+  width: 26px;
+  background: linear-gradient(90deg, #3A7A4A, #4CAF60, #3A7A4A);
+  box-shadow: 0 0 8px rgba(76,175,96,0.5);
+  border-radius: 2px;
+}
+.p-pipe-top    { top: 0;    border-radius: 0 0 4px 4px; }
+.p-pipe-bottom { bottom: 0; border-radius: 4px 4px 0 0; }
+
+/* ── 12. LAUNCH BUTTON ────────────────────────────────────────── */
+.launch-btn {
+  position: relative;
+  width: 100%;
+  padding: 15px 24px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #0E0806;
+  background: linear-gradient(135deg, var(--peach) 0%, var(--peach-deep) 100%);
+  border: none;
+  border-radius: var(--r);
+  overflow: hidden;
+  cursor: url('cursor.svg') 16 16, pointer;
+  transition: all var(--t);
+  box-shadow:
+    0 4px 20px rgba(255,182,166,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.launch-btn:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 32px rgba(255,182,166,0.5),
+    0 0 0 1px rgba(255,182,166,0.4),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  background: linear-gradient(135deg, #FFC8B8 0%, var(--peach) 100%);
+}
+.launch-btn:active { transform: translateY(0); }
+
+.flappy-btn {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%);
+  color: #FFEBD3;
+  box-shadow: 0 4px 20px rgba(103,162,197,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.flappy-btn:hover {
+  background: linear-gradient(135deg, #7ABDE0 0%, var(--blue) 100%);
+  box-shadow:
+    0 8px 32px rgba(103,162,197,0.5),
+    0 0 0 1px rgba(103,162,197,0.4);
+}
+
+/* Shimmer sweep on button */
+.btn-shimmer {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg,
+    transparent 40%, rgba(255,255,255,0.28) 50%, transparent 60%);
+  background-size: 200% 100%;
+  background-position: 200% 0;
+  transition: background-position 0.6s ease;
+}
+.launch-btn:hover .btn-shimmer {
+  background-position: -50% 0;
+}
+
+.btn-glyph {
+  font-size: 1rem;
+  transition: transform var(--t);
+}
+.launch-btn:hover .btn-glyph { transform: scale(1.3); }
+
+/* ── 13. CONTROLLER SECTION ───────────────────────────────────── */
+#controller-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  min-height: 540px;
+  justify-content: center;
+}
+
+#controller-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#controller-canvas {
+  width: 100%;
+  max-width: 480px;
+  height: 380px;
+  border-radius: 20px;
+  filter:
+    drop-shadow(0 0 30px rgba(255,182,166,0.25))
+    drop-shadow(0 0 60px rgba(103,162,197,0.15));
+}
+
+/* Decorative pulsing rings behind the 3D canvas */
+#ctrl-ring-outer,
+#ctrl-ring-inner {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#ctrl-ring-outer {
+  width: 380px; height: 380px;
+  border: 1px solid rgba(255,182,166,0.08);
+  animation: ringPulse 4s ease-in-out infinite;
+}
+#ctrl-ring-inner {
+  width: 280px; height: 280px;
+  border: 1px solid rgba(103,162,197,0.1);
+  animation: ringPulse 4s ease-in-out infinite reverse;
+  animation-delay: -2s;
+}
+
+#ctrl-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+#ctrl-hint {
+  font-family: var(--font-hud);
+  font-size: 0.72rem;
+  color: var(--text-mid);
+  letter-spacing: 0.15em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: hintFloat 3.5s ease-in-out infinite;
+}
+.hint-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--peach);
+  box-shadow: 0 0 6px var(--peach);
+  animation: dotBlink 1.5s ease-in-out infinite alternate;
+}
+
+#ctrl-badges {
+  display: flex;
+  gap: 10px;
+}
+.ctrl-badge {
+  font-family: var(--font-display);
+  font-size: 0.58rem;
+  letter-spacing: 0.25em;
+  color: var(--bc, var(--peach));
+  border: 1px solid var(--bc, var(--peach));
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(255,182,166,0.06);
+  opacity: 0.9;
+  animation: badgePulse 3s ease-in-out infinite;
+}
+
+/* ── 14. FOOTER ───────────────────────────────────────────────── */
+#site-footer {
+  border-top: 1px solid rgba(255,182,166,0.08);
+  padding: 18px 40px;
+}
+.footer-inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-family: var(--font-hud);
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+.footer-sep {
+  color: var(--peach);
+  opacity: 0.5;
+}
+
+/* ── 15. ANIMATIONS ───────────────────────────────────────────── */
+@keyframes blink {
+  0%, 100% { opacity: 1; } 50% { opacity: 0; }
+}
+@keyframes orbDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  50%  { transform: translate(40px, 30px) scale(1.1); }
+  100% { transform: translate(-20px, 20px) scale(0.95); }
+}
+@keyframes scanSlide {
+  from { transform: translateY(0); }
+  to   { transform: translateY(4px); }
+}
+@keyframes logoBreath {
+  0%,100% { filter: drop-shadow(0 0 8px rgba(255,182,166,0.5)); }
+  50%      { filter: drop-shadow(0 0 20px rgba(255,182,166,0.9)); }
+}
+@keyframes blkPulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.7; transform: scale(0.95); }
+}
+@keyframes falling {
+  0%   { top: -60px; opacity: 0; }
+  10%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+@keyframes birdBob {
+  0%,100% { transform: translateY(0) rotate(-8deg); }
+  50%      { transform: translateY(-12px) rotate(8deg); }
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.2; transform: scale(0.8); }
+  50%      { opacity: 1;   transform: scale(1.4); }
+}
+@keyframes ringPulse {
+  0%,100% { opacity: 0.5; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.04); }
+}
+@keyframes hintFloat {
+  0%,100% { transform: translateY(0); opacity: 0.7; }
+  50%      { transform: translateY(-5px); opacity: 1; }
+}
+@keyframes dotBlink {
+  from { opacity: 0.3; } to { opacity: 1; }
+}
+@keyframes badgePulse {
+  0%,100% { opacity: 0.7; }
+  50%      { opacity: 1; box-shadow: 0 0 10px var(--bc, var(--peach)); }
+}
+
+/* Cursor particle trail pulse (used in JS canvas — no CSS needed,
+   but these @keyframes are referenced by the cursor animation) */
+@keyframes cursorPop {
+  from { transform: scale(0); opacity: 1; }
+  to   { transform: scale(2); opacity: 0; }
+}
+
+/* ── 16. RESPONSIVE ───────────────────────────────────────────── */
+@media (max-width: 960px) {
+  #main-content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    padding: 16px;
+  }
+  #tetris-card    { order: 2; }
+  #controller-section { order: 1; }
+  #flappy-card    { order: 3; }
+  #controller-canvas { height: 300px; }
+  #ctrl-ring-outer, #ctrl-ring-inner { display: none; }
+  #header-content { padding: 16px 20px; flex-wrap: wrap; gap: 12px; }
+}
+@media (max-width: 600px) {
+  #site-title { font-size: 1.8rem; }
+  .game-card { min-height: 360px; }
+  #header-stats { display: none; }
+}

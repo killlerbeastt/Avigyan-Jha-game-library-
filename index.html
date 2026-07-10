@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- ============================================================
+       NEON ARCADE — Enhanced Edition
+       Colors: #FFB6A6 (Peach) | #FFEBD3 (Cream) | #67A2C5 (Steel Blue)
+       Games open in separate popup windows for a true arcade feel.
+       ============================================================ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARCADE HUB — Interactive Gaming</title>
+  <meta name="description" content="A premium interactive arcade hub with a 3D game controller, Tetris, and Flappy Bird — school project." />
+
+  <!-- Google Fonts: Orbitron (display) + Share Tech Mono (HUD) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js r128 for 3D controller -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Full-page particle canvas (pointer-events:none so it never blocks) -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- CRT scanline overlay -->
+  <div id="scanlines" aria-hidden="true"></div>
+
+  <!-- Ambient floating orbs (pure CSS, decorative) -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       APP SHELL
+       ══════════════════════════════════════════════════════════════ -->
+  <div id="app">
+
+    <!-- ── HEADER ────────────────────────────────────────────────── -->
+    <header id="site-header">
+      <div class="header-line top-line"></div>
+
+      <div id="header-content">
+        <div id="logo-area">
+          <div id="logo-icon" aria-hidden="true">
+            <!-- Inline SVG controller icon in header -->
+            <svg width="48" height="36" viewBox="0 0 48 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 8 Q4 8 2 14 L0 26 Q0 34 6 34 Q10 34 14 28 L16 24 H32 L34 28 Q38 34 42 34 Q48 34 48 26 L46 14 Q44 8 40 8 Z" fill="#FFB6A6" opacity="0.15" stroke="#FFB6A6" stroke-width="1.5"/>
+              <rect x="7" y="14" width="6" height="2" rx="1" fill="#FFEBD3"/>
+              <rect x="9" y="12" width="2" height="6" rx="1" fill="#FFEBD3"/>
+              <circle cx="35" cy="14" r="1.5" fill="#67A2C5"/>
+              <circle cx="39" cy="16" r="1.5" fill="#FFB6A6"/>
+              <circle cx="35" cy="18" r="1.5" fill="#FFEBD3"/>
+              <circle cx="31" cy="16" r="1.5" fill="#67A2C5"/>
+              <rect x="20" y="12" width="8" height="5" rx="2" fill="#67A2C5" opacity="0.5"/>
+            </svg>
+          </div>
+          <div id="title-group">
+            <h1 id="site-title">
+              <span class="t-arcade">ARCADE</span>
+              <span class="t-hub">HUB</span>
+            </h1>
+            <p id="site-tagline">SELECT YOUR GAME</p>
+          </div>
+        </div>
+
+        <!-- Top-right: session stats -->
+        <div id="header-stats">
+          <div class="stat-pill">
+            <span class="stat-label">PLAYER</span>
+            <span class="stat-val">1</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">CREDITS</span>
+            <span class="stat-val" id="credit-counter">99</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-line bottom-line"></div>
+    </header>
+
+    <!-- ── MAIN THREE-COLUMN LAYOUT ──────────────────────────────── -->
+    <main id="main-content">
+
+      <!-- LEFT: Pac-Man Card ───────────────────────────────────────── -->
+      <section class="game-card" id="pacman-card" aria-label="Anti-Gravity Pac-Man Game">
+        <div class="card-badge">GAME 01</div>
+
+        <div class="card-top">
+          <h2 class="game-name" id="pacman-title">ANTI-GRAVITY<br>PAC-MAN</h2>
+          <div class="best-display">
+            <span class="best-label">BEST</span>
+            <span class="best-val" id="pacman-best">0</span>
+          </div>
+        </div>
+
+        <!-- Animated preview: Pac-Man + Ghosts -->
+        <div class="card-preview" id="pacman-preview" role="img" aria-label="Pac-Man preview">
+          <div class="preview-sky" aria-hidden="true" style="background:#050510;">
+            <!-- Neon blue maze line previews -->
+            <div style="position:absolute; top:20%; left:10%; right:10%; height:4px; background:var(--blue); box-shadow:0 0 8px var(--blue);"></div>
+            <div style="position:absolute; bottom:20%; left:10%; right:10%; height:4px; background:var(--blue); box-shadow:0 0 8px var(--blue);"></div>
+            <div style="position:absolute; top:20%; bottom:20%; left:50%; width:4px; background:var(--blue); box-shadow:0 0 8px var(--blue);"></div>
+            
+            <!-- Pac-Man preview shape -->
+            <div class="p-bird" style="background:#FFEBD3; box-shadow:0 0 12px var(--peach); border-radius:50%; width:20px; height:20px; top:45%; left:60%; animation: floatHint 2s ease-in-out infinite;"></div>
+            
+            <!-- Red Ghost shape chasing -->
+            <div class="p-bird" style="background:#FF5555; box-shadow:0 0 12px #FF5555; border-radius:50% 50% 0 0; width:18px; height:18px; top:45%; left:30%; animation: floatHint 2s ease-in-out infinite; animation-delay:0.5s;"></div>
+          </div>
+        </div>
+
+        <div class="card-controls">
+          <kbd>←→</kbd> <kbd>↑↓</kbd> Move &nbsp; <kbd>SPACE</kbd> Float
+        </div>
+
+        <button class="launch-btn" id="play-pacman-btn"
+                onclick="GameLauncher.open('pacman')"
+                aria-label="Launch Anti-Gravity Pac-Man in a new window">
+          <span class="btn-glyph">▶</span>
+          <span class="btn-text">LAUNCH GAME</span>
+          <span class="btn-shimmer"></span>
+        </button>
+      </section>
+
+      <!-- CENTER: 3D Controller ───────────────────────────────────── -->
+      <section id="controller-section" aria-label="Interactive 3D Controller">
+        <div id="controller-wrapper">
+          <canvas id="controller-canvas"
+                  aria-label="3D game controller — tilts with your mouse"></canvas>
+
+          <!-- Decorative ring behind the controller -->
+          <div id="ctrl-ring-outer" aria-hidden="true"></div>
+          <div id="ctrl-ring-inner" aria-hidden="true"></div>
+        </div>
+
+        <div id="ctrl-footer">
+          <div id="ctrl-hint">
+            <span class="hint-dot"></span>
+            C++ WebAssembly Controller (Three.js Fallback)
+            <span class="hint-dot"></span>
+          </div>
+          <div id="ctrl-badges">
+            <span class="ctrl-badge" style="--bc:#FFB6A6;">PLAYER 1</span>
+            <span class="ctrl-badge" style="--bc:#67A2C5;">C++ ACTIVE</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Flappy Bird Card ─────────────────────────────────── -->
+      <section class="game-card" id="flappy-card" aria-label="Flappy Bird Game">
+        <div class="card-badge" style="--badge-c:#67A2C5;">GAME 02</div>
+
+        <div class="card-top">
+          <h2 class="game-name" id="flappy-title" style="--name-c:#67A2C5;">FLAPPY<br>BIRD</h2>
+          <div class="best-display">
+            <span class="best-label">BEST</span>
+            <span class="best-val" id="flappy-best" style="color:#67A2C5;">0</span>
+          </div>
+        </div>
+
+        <!-- Animated preview: bird + pipes -->
+        <div class="card-preview" id="flappy-preview" role="img" aria-label="Flappy Bird preview">
+          <div class="preview-sky" aria-hidden="true">
+            <div class="preview-star"></div>
+            <div class="preview-star"></div>
+            <div class="preview-star"></div>
+            <!-- Bird -->
+            <div class="p-bird"></div>
+            <!-- Pipes -->
+            <div class="p-pipe p-pipe-top"    style="left:55%; height:35%;"></div>
+            <div class="p-pipe p-pipe-bottom" style="left:55%; height:28%;"></div>
+            <div class="p-pipe p-pipe-top"    style="left:78%; height:50%;"></div>
+            <div class="p-pipe p-pipe-bottom" style="left:78%; height:18%;"></div>
+          </div>
+        </div>
+
+        <div class="card-controls">
+          <kbd>SPACE</kbd> / <kbd>Click</kbd> to flap &nbsp; Avoid the pipes!
+        </div>
+
+        <button class="launch-btn flappy-btn" id="play-flappy-btn"
+                onclick="GameLauncher.open('flappy')"
+                aria-label="Launch Flappy Bird in a new window">
+          <span class="btn-glyph">▶</span>
+          <span class="btn-text">LAUNCH GAME</span>
+          <span class="btn-shimmer"></span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- ── FOOTER ────────────────────────────────────────────────── -->
+    <footer id="site-footer">
+      <div class="footer-inner">
+        <span>School Project — Interactive Arcade Hub</span>
+        <span class="footer-sep">◆</span>
+        <span>Built with HTML5 · CSS3 · JavaScript · Three.js</span>
+        <span class="footer-sep">◆</span>
+        <span>2024</span>
+      </div>
+    </footer>
+
+  </div><!-- /app -->
+
+  <script src="script.js"></script>
+</body>
+</html>
